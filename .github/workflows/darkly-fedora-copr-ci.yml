@@ -18,25 +18,23 @@ jobs:
     outputs:
       VERSION: ${{ steps.step_version.outputs.VERSION }}
     steps:
-      - name: Install jq
-        run: sudo apt-get update -y && sudo apt-get install -y jq
+      - name: Install git
+        run: sudo apt-get update -y && sudo apt-get install -y git
       - name: Get latest version
         id: step_version
         run: |
           # get latest release tag from remote
+          latest_tag=$(git -c 'versionsort.suffix=-' ls-remote --exit-code --refs --sort='version:refname' --tags $BUILD_REPO '*.*' \
+                       | tail --lines=1 | cut --delimiter='/' --fields=3)
 
-          latest_release_tag=$(curl -s https://api.github.com/repos/$REPO_DEV/$REPO_NAME/releases/latest |  jq -r '.tag_name')
+          echo "INFO: Latest tag = $latest_tag"
+          test ! -z "$latest_tag" && echo "LATEST_TAG=$latest_tag" >> "$GITHUB_ENV" \
+          || echo "ERROR: Latest tag not found" || exit 1
 
-          echo "INFO: Latest tag = $latest_release_tag"
-          echo "INFO: Latest tag = $latest_release_tag"
+           # use the tag name but remove the 'v' for the asset name to publish
+          tagname=$(echo $latest_tag | sed 's/v//')
 
-          if [ ! -z $latest_release_tag ]; then
-            latest_tag=$(echo $latest_release_tag | sed 's/v//')
-            echo "VERSION=${latest_release_tag}" >> "$GITHUB_OUTPUT"
-          else
-            echo "Latest tag is unknown"
-            exit 1
-          fi
+          echo "VERSION=$tagname" >> "$GITHUB_OUTPUT"
 
       - name: Checkout local
         uses: actions/checkout@v6.0.2
