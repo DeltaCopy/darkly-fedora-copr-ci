@@ -34,5 +34,5 @@
 
   ## Latest version
   <a href="https://github.com/Bali10050/Darkly/releases">
-    <img src="https://img.shields.io/badge/darkly-v0.5.49-orange" alt="darkly-v0.5.49">
+    <img src="https://img.shields.io/badge/darkly-0.5.49-orange" alt="darkly-0.5.49">
   </a>
