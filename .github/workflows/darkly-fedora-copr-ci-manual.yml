@@ -112,6 +112,8 @@ jobs:
 
           echo "LATEST_TAG=$tagname" >> "$GITHUB_ENV"
 
+          ls -lart
+
           mv ${{ env.SPEC_FILE }}.template ${{ env.SPEC_FILE }}
 
           sed -i "s/.*Version:.*/Version: ${tagname}/" ${{ env.SPEC_FILE }}
