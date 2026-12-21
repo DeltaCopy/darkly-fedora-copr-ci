@@ -2,7 +2,7 @@ package:
     name: darky
     type: copr
     url: https://copr.fedorainfracloud.org/coprs/deltacopy/darkly
-    source: https://github.com/Bali10050/Darkly/releases/download/v$version/darkly-$verison-x86_64.pkg.zst
+    source: https://github.com/Bali10050/Darkly/archive/refs/tags/v$version.tar.gz
     version: $version
     update-required: $update-required
     last-checked: $last-checked
