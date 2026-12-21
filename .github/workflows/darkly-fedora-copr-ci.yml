@@ -6,7 +6,8 @@ env:
   COPR_USERNAME: deltacopy
   COPR_URL: https://copr.fedorainfracloud.org
   BUILD_REPO: https://github.com/Bali10050/darkly
-  SPEC_FILE: $GITHUB_WORKSPACE/.github/darkly.spec
+  SPEC_FILE: $GITHUB_WORKSPACE/.github/assets/darkly.spec
+  PKG_CHECK_FILE: $GITHUB_WORKSPACE/.github/assets/PKGCHECK
   GIT_USER: DeltaCopy
   REPO_DEV: Bali10050
   REPO_NAME: darkly
