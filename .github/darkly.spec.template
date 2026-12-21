@@ -12,7 +12,7 @@ Version:        ${TAG} # this line gets updated automatically by Github Actions
 %define qt6_version 6.7.0
 %define kf6_version 6.10.0
 
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Fork of Lightly (A modern style for Qt applications)
 License:        GPL-2.0-or-later
 URL:            %{forgeurl}
@@ -80,6 +80,10 @@ BuildRequires:  kf6-filesystem
 BuildRequires:  kf6-kpackage-devel
 BuildRequires:  kwin-devel
 BuildRequires:  libepoxy-devel
+BuildRequires:  libdrm-devel
+BuildRequires:  vulkan-headers
+BuildRequires:  vulkan-loader-devel
+BuildRequires:  wayland-devel
 
 BuildRequires:  pkgconfig(x11-xcb)
 BuildRequires:  pkgconfig(xcb)
@@ -99,6 +103,7 @@ Darkly is a fork of Lightly, which in turn is forked from the Breeze theme style
 %{_kf6_qtplugindir}/kstyle_config/%{name}styleconfig.so
 %{_kf6_qtplugindir}/org.kde.kdecoration3/org.kde.%{name}.so
 %{_kf6_qtplugindir}/org.kde.kdecoration3.kcm/kcm_%{name}decoration.so
+%{_kf6_qtplugindir}/kwin/effects/plugins/floatingTitlebar.so
 %{_kf6_datadir}/applications/kcm_%{name}decoration.desktop
 %{_kf6_datadir}/applications/%{name}styleconfig.desktop
 %{_kf6_datadir}/color-schemes/Darkly.colors
