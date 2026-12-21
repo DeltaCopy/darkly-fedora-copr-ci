@@ -160,13 +160,13 @@ jobs:
           case ${{ env.DARKLY_MODIFIED }} in
             1)
               echo "Build required"
-              sed -i "s/\$version/${{ env.RELEASE_VERSION }}/" ${{ env.PKG_CHECK_FILE }}.template
+              sed -i "s/\$version/${{ env.LATEST_TAG }}/" ${{ env.PKG_CHECK_FILE }}.template
               sed -i "s/\$update-required/true/" ${{ env.PKG_CHECK_FILE }}.template
               sed -i "s/\$last-checked/$(date '+%Y-%m-%d %H:%M:%S')/" ${{ env.PKG_CHECK_FILE }}.template
             ;;
             0)
               echo "Build not required"
-              sed -i "s/\$version/${{ env.RELEASE_VERSION }}/" ${{ env.PKG_CHECK_FILE }}.template
+              sed -i "s/\$version/${{ env.LATEST_TAG }}/" ${{ env.PKG_CHECK_FILE }}.template
               sed -i "s/\$update-required/false/" ${{ env.PKG_CHECK_FILE }}.template
               sed -i "s/\$last-checked/$(date '+%Y-%m-%d %H:%M:%S')/" ${{ env.PKG_CHECK_FILE }}.template
 
