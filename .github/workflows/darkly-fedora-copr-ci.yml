@@ -136,11 +136,9 @@ jobs:
           git_version=$(echo "${{ env.LATEST_TAG }}" | awk -F. '{printf "%03d%03d%03d\n", $1, $2, $3}')
 
           if [[ $copr_version < $git_version ]] || [[ -z "$LATEST_COPR" ]]; then
-              echo "START_BUILD=true" >> "$GITHUB_ENV"
-              echo "Starting COPR build"
+              echo "DARKLY_MODIFIED=1" >> "$GITHUB_ENV"
           else
-              echo "START_BUILD=false" >> "$GITHUB_ENV"
-              echo "Skipping COPR build"
+              echo "DARKLY_MODIFIED=0" >> "$GITHUB_ENV"
           fi
 
       - name: Check COPR build required
@@ -174,9 +172,3 @@ jobs:
           git add $GITHUB_WORKSPACE/.pkgcheck.yml
           git commit --allow-empty -m "[DeltaCopy/darkly-fedora-copr-ci]: Update .pkgcheck"
           git push --force -v
-
-
-      - name: Start COPR build
-        if: env.START_BUILD == 'true'
-        run: |
-         
