@@ -13,8 +13,8 @@ env:
   COPR_USERNAME: deltacopy
   COPR_URL: https://copr.fedorainfracloud.org
   BUILD_REPO: https://github.com/Bali10050/darkly
-  SPEC_FILE: $GITHUB_WORKSPACE/.github/assets/darkly.spec.template
-  PKG_CHECK_FILE: $GITHUB_WORKSPACE/.github/assets/PKGCHECK.template
+  SPEC_FILE: $GITHUB_WORKSPACE/.github/assets/darkly.spec
+  PKG_CHECK_FILE: $GITHUB_WORKSPACE/.github/assets/PKGCHECK
   GIT_USER: DeltaCopy
   REPO_DEV: Bali10050
   REPO_NAME: darkly
@@ -112,7 +112,7 @@ jobs:
 
           echo "LATEST_TAG=$tagname" >> "$GITHUB_ENV"
 
-          mv ${{ env.SPEC_FILE }}.template darkly.spec
+          mv ${{ env.SPEC_FILE }}.template ${{ env.SPEC_FILE }}
 
           sed -i "s/.*Version:.*/Version: ${tagname}/" ${{ env.SPEC_FILE }}
 
@@ -120,7 +120,7 @@ jobs:
 
           git config --global user.name $GIT_USER
           git config --global user.email ecto1@duck.com
-          git add darkly.spec
+          git add ${{ env.SPEC_FILE }}
           git commit --allow-empty -m "[Darkly Fedora COPR CI]: Update spec file"
           git push --force -v   
 
@@ -158,15 +158,15 @@ jobs:
           case ${{ env.DARKLY_MODIFIED }} in
             1)
               echo "Build required"
-              sed -i "s/\$version/${{ env.RELEASE_VERSION }}/" ${{ env.PKG_CHECK_FILE }}
-              sed -i "s/\$update-required/true/" ${{ env.PKG_CHECK_FILE }}
-              sed -i "s/\$last-checked/$(date '+%Y-%m-%d %H:%M:%S')/" ${{ env.PKG_CHECK_FILE }}
+              sed -i "s/\$version/${{ env.RELEASE_VERSION }}/" ${{ env.PKG_CHECK_FILE }}.template
+              sed -i "s/\$update-required/true/" ${{ env.PKG_CHECK_FILE }}.template
+              sed -i "s/\$last-checked/$(date '+%Y-%m-%d %H:%M:%S')/" ${{ env.PKG_CHECK_FILE }}.template
             ;;
             0)
               echo "Build not required"
-              sed -i "s/\$version/${{ env.RELEASE_VERSION }}/" ${{ env.PKG_CHECK_FILE }}
-              sed -i "s/\$update-required/false/" ${{ env.PKG_CHECK_FILE }}
-              sed -i "s/\$last-checked/$(date '+%Y-%m-%d %H:%M:%S')/" ${{ env.PKG_CHECK_FILE }}
+              sed -i "s/\$version/${{ env.RELEASE_VERSION }}/" ${{ env.PKG_CHECK_FILE }}.template
+              sed -i "s/\$update-required/false/" ${{ env.PKG_CHECK_FILE }}.template
+              sed -i "s/\$last-checked/$(date '+%Y-%m-%d %H:%M:%S')/" ${{ env.PKG_CHECK_FILE }}.template
 
             ;;
             *)
@@ -174,7 +174,7 @@ jobs:
               exit 1
           esac
 
-          cp ${{ env.PKG_CHECK_FILE }} $GITHUB_WORKSPACE/.pkgcheck.yml
+          cp ${{ env.PKG_CHECK_FILE }}.template $GITHUB_WORKSPACE/.pkgcheck.yml
 
           git config user.name $GIT_USER
           git config user.email ecto1@duck.com
@@ -187,4 +187,4 @@ jobs:
         if: ${{ inputs.forceCoprBuild }}
         run: |
           echo "Starting COPR build"
-          copr-cli build ${{ env.COPR_PROJECT }} darkly.spec
+          copr-cli build ${{ env.COPR_PROJECT }} ${{ env.SPEC_FILE }}
