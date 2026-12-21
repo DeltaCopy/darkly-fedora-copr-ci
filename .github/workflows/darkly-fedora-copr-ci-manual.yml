@@ -112,13 +112,13 @@ jobs:
 
           echo "LATEST_TAG=$tagname" >> "$GITHUB_ENV"
 
-          mv ${{ env.SPEC_FILE }}.template ${{ env.SPEC_FILE }}
-          sed -i "s/.*Version:.*/Version: ${tagname}/" ${{ env.SPEC_FILE }}
+          mv ${{ env.SPEC_FILE }}.template $GITHUB_WORKSPACE/darkly.spec
+          sed -i "s/.*Version:.*/Version: ${tagname}/" $GITHUB_WORKSPACE/darkly.spec
 
           git config --global --add safe.directory $GITHUB_WORKSPACE
           git config --global user.name $GIT_USER
           git config --global user.email ecto1@duck.com
-          git add ${{ env.SPEC_FILE }}
+          git add $GITHUB_WORKSPACE/darkly.spec
           git commit --allow-empty -m "[Darkly Fedora COPR CI]: Update spec file"
           git push --force -v   
 
@@ -185,4 +185,4 @@ jobs:
         if: ${{ inputs.forceCoprBuild }}
         run: |
           echo "Starting COPR build"
-          copr-cli build ${{ env.COPR_PROJECT }} ${{ env.SPEC_FILE }}
+          copr-cli build ${{ env.COPR_PROJECT }} $GITHUB_WORKSPACE/darkly.spec
