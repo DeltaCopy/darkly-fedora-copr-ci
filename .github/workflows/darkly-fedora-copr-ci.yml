@@ -93,14 +93,14 @@ jobs:
     runs-on: ubuntu-latest
     container: fedora:latest
     steps:
+      - name: Install dependencies
+        run: sudo dnf install -y -q copr-cli python3 git gawk
+
       - name: Checkout local
         uses: actions/checkout@v6.0.2
         with:
           repository: ${{ github.repository }}
           sparse-checkout-cone-mode: false
-
-      - name: Install dependencies
-        run: sudo dnf install -y -q copr-cli python3 git gawk
 
       - name: Get latest tag
         run: |
