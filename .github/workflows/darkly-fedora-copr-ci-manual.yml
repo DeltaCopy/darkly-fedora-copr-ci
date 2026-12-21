@@ -13,7 +13,8 @@ env:
   COPR_USERNAME: deltacopy
   COPR_URL: https://copr.fedorainfracloud.org
   BUILD_REPO: https://github.com/Bali10050/darkly
-  SPEC_FILE: $GITHUB_WORKSPACE/.github/darkly.spec
+  SPEC_FILE: $GITHUB_WORKSPACE/.github/assets/darkly.spec
+  PKG_CHECK_FILE: $GITHUB_WORKSPACE/.github/assets/PKGCHECK.template
   GIT_USER: DeltaCopy
   REPO_DEV: Bali10050
   REPO_NAME: darkly
@@ -74,8 +75,6 @@ jobs:
 
             Installing `darkly` provides darkly6.so and darkly5.so respectively.
 
-            The .spec file can be found at https://github.com/DeltaCopy/darkly-fedora-copr-ci/blob/main/.github/darkly.spec.template
-           
             #### GitHub Actions scheduled build status
 
             [![Darkly Fedora COPR build CI](https://github.com/DeltaCopy/darkly-fedora-copr-ci/actions/workflows/darkly-fedora-copr-ci.yml/badge.svg)](https://github.com/DeltaCopy/darkly-fedora-copr-ci/actions/workflows/darkly-fedora-copr-ci.yml)
@@ -95,20 +94,17 @@ jobs:
           git add README.md
           git commit --allow-empty -m "[Darkly Fedora COPR CI]: Update version"
           git push --force -v
-  UpdateFedoraCOPR:
+  UpdatePackages:
     needs: GetLatestVersion
     runs-on: ubuntu-latest
     container: fedora:latest
     steps:
-      - name: Checkout local
-        uses: actions/checkout@v6.0.2
-        with:
-          repository: ${{ github.repository }}
-          sparse-checkout-cone-mode: false
-
       - name: Install dependencies
         run: sudo dnf install -y -q copr-cli python3 git gawk
 
+      - name: Checkout local
+        uses: actions/checkout@v6.0.2
+      
       - name: Get latest tag
         run: |
           # use the tag name but strip the 'v' and '-beta' for the asset name to publish
@@ -120,7 +116,14 @@ jobs:
 
           sed -i "s/.*Version:.*/Version: ${tagname}/" ${{ env.SPEC_FILE }}
 
-          cat ${{ env.SPEC_FILE }}
+          git config --global --add safe.directory $GITHUB_WORKSPACE
+
+          git config --global user.name $GIT_USER
+          git config --global user.email ecto1@duck.com
+          git add ${{ env.SPEC_FILE }}
+          git commit --allow-empty -m "[Darkly Fedora COPR CI]: Update spec file"
+          git push --force -v   
+
       - name: Update copr-cli configuration
         run: |
           mkdir $HOME/.config
@@ -131,6 +134,54 @@ jobs:
           token = ${{ secrets.COPR_BUILD_T }}
           copr_url = ${{ env.COPR_URL }}
           EOF
+      
+      - name: Get latest COPR build information
+        run: |
+          LATEST_COPR=$(copr-cli get-package ${{ env.COPR_USERNAME }}/${{ env.COPR_PROJECT }} --name ${{ env.COPR_PROJECT }} | python -c 'import json,sys;obj=json.load(sys.stdin);print(obj["latest_build"]["source_package"]["version"]);')
+
+          echo "Latest COPR version = ${LATEST_COPR%-*}"
+          echo "Latest Git tag release = ${{ env.LATEST_TAG }}"
+
+          # convert the versions removing the decimal points to ease in comparing them
+
+          copr_version=$(echo "${LATEST_COPR%-*}" | awk -F. '{printf "%03d%03d%03d\n", $1, $2, $3}')
+          git_version=$(echo "${{ env.LATEST_TAG }}" | awk -F. '{printf "%03d%03d%03d\n", $1, $2, $3}')
+
+          if [[ $copr_version < $git_version ]] || [[ -z "$LATEST_COPR" ]]; then
+              echo "DARKLY_MODIFIED=1" >> "$GITHUB_ENV"
+          else
+              echo "DARKLY_MODIFIED=0" >> "$GITHUB_ENV"
+          fi
+      
+      - name: Check COPR build required
+        run: |
+          case ${{ env.DARKLY_MODIFIED }} in
+            1)
+              echo "Build required"
+              sed -i "s/\$version/${{ env.RELEASE_VERSION }}/" ${{ env.PKG_CHECK_FILE }}
+              sed -i "s/\$update-required/true/" ${{ env.PKG_CHECK_FILE }}
+              sed -i "s/\$last-checked/$(date '+%Y-%m-%d %H:%M:%S')/" ${{ env.PKG_CHECK_FILE }}
+            ;;
+            0)
+              echo "Build not required"
+              sed -i "s/\$version/${{ env.RELEASE_VERSION }}/" ${{ env.PKG_CHECK_FILE }}
+              sed -i "s/\$update-required/false/" ${{ env.PKG_CHECK_FILE }}
+              sed -i "s/\$last-checked/$(date '+%Y-%m-%d %H:%M:%S')/" ${{ env.PKG_CHECK_FILE }}
+
+            ;;
+            *)
+              echo "Invalid response"
+              exit 1
+          esac
+
+          cp ${{ env.PKG_CHECK_FILE }} $GITHUB_WORKSPACE/.pkgcheck.yml
+
+          git config user.name $GIT_USER
+          git config user.email ecto1@duck.com
+          git add $GITHUB_WORKSPACE/.pkgcheck.yml
+          git commit --allow-empty -m "[DeltaCopy/darkly-fedora-copr-ci]: Update .pkgcheck"
+          git push --force -v
+
 
       - name: Start COPR build
         if: ${{ inputs.forceCoprBuild }}
