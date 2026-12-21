@@ -1,8 +1,6 @@
 # Build Darkly and publish release
 name: Darkly Fedora COPR build CI
-on:
-  schedule:
-    - cron: "0 00 * * *" # At 00:00 daily
+on: workflow_dispatch
 env:
   COPR_PROJECT: darkly
   COPR_USERNAME: deltacopy
