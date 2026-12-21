@@ -143,8 +143,40 @@ jobs:
               echo "Skipping COPR build"
           fi
 
+      - name: Check COPR build required
+        run: |
+          case ${{ env.DARKLY_MODIFIED }} in
+            1)
+              echo "Build required"
+              sed -i "s/\$version/${{ env.LATEST_TAG }}/" ${{ env.PKG_CHECK_FILE }}.template
+              sed -i "s/\$update-required/true/" ${{ env.PKG_CHECK_FILE }}.template
+              sed -i "s/\$last-checked/$(date '+%Y-%m-%d %H:%M:%S')/" ${{ env.PKG_CHECK_FILE }}.template
+
+              echo "Starting COPR build"
+              copr-cli build ${{ env.COPR_PROJECT }} ${{ env.SPEC_FILE }}
+            ;;
+            0)
+              echo "Build not required"
+              sed -i "s/\$version/${{ env.LATEST_TAG }}/" ${{ env.PKG_CHECK_FILE }}.template
+              sed -i "s/\$update-required/false/" ${{ env.PKG_CHECK_FILE }}.template
+              sed -i "s/\$last-checked/$(date '+%Y-%m-%d %H:%M:%S')/" ${{ env.PKG_CHECK_FILE }}.template
+
+            ;;
+            *)
+              echo "Invalid response"
+              exit 1
+          esac
+
+          cp ${{ env.PKG_CHECK_FILE }}.template $GITHUB_WORKSPACE/.pkgcheck.yml
+
+          git config user.name $GIT_USER
+          git config user.email ecto1@duck.com
+          git add $GITHUB_WORKSPACE/.pkgcheck.yml
+          git commit --allow-empty -m "[DeltaCopy/darkly-fedora-copr-ci]: Update .pkgcheck"
+          git push --force -v
+
+
       - name: Start COPR build
         if: env.START_BUILD == 'true'
         run: |
-          echo "Starting COPR build"
-          copr-cli build ${{ env.COPR_PROJECT }} ${{ env.SPEC_FILE }}
+         
