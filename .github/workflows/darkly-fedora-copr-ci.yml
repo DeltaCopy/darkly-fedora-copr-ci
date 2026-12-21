@@ -98,9 +98,6 @@ jobs:
 
       - name: Checkout local
         uses: actions/checkout@v6.0.2
-        with:
-          repository: ${{ github.repository }}
-          sparse-checkout-cone-mode: false
 
       - name: Get latest tag
         run: |
