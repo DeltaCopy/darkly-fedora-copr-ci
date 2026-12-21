@@ -106,9 +106,19 @@ jobs:
 
           echo "LATEST_TAG=$tagname" >> "$GITHUB_ENV"
 
+          ls -lart
+
           mv ${{ env.SPEC_FILE }}.template ${{ env.SPEC_FILE }}
 
           sed -i "s/.*Version:.*/Version: ${tagname}/" ${{ env.SPEC_FILE }}
+
+          git config --global --add safe.directory $GITHUB_WORKSPACE
+
+          git config --global user.name $GIT_USER
+          git config --global user.email ecto1@duck.com
+          git add ${{ env.SPEC_FILE }}
+          git commit --allow-empty -m "[Darkly Fedora COPR CI]: Update spec file"
+          git push --force -v   
       - name: Update copr-cli configuration
         run: |
           mkdir $HOME/.config
