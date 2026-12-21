@@ -13,7 +13,7 @@ env:
   COPR_USERNAME: deltacopy
   COPR_URL: https://copr.fedorainfracloud.org
   BUILD_REPO: https://github.com/Bali10050/darkly
-  SPEC_FILE: $GITHUB_WORKSPACE/.github/assets/darkly.spec
+  SPEC_FILE: $GITHUB_WORKSPACE/.github/assets/darkly.spec.template
   PKG_CHECK_FILE: $GITHUB_WORKSPACE/.github/assets/PKGCHECK.template
   GIT_USER: DeltaCopy
   REPO_DEV: Bali10050
@@ -112,7 +112,7 @@ jobs:
 
           echo "LATEST_TAG=$tagname" >> "$GITHUB_ENV"
 
-          mv ${{ env.SPEC_FILE }}.template ${{ env.SPEC_FILE }}
+          mv ${{ env.SPEC_FILE }}.template darkly.spec
 
           sed -i "s/.*Version:.*/Version: ${tagname}/" ${{ env.SPEC_FILE }}
 
@@ -120,7 +120,7 @@ jobs:
 
           git config --global user.name $GIT_USER
           git config --global user.email ecto1@duck.com
-          git add ${{ env.SPEC_FILE }}
+          git add darkly.spec
           git commit --allow-empty -m "[Darkly Fedora COPR CI]: Update spec file"
           git push --force -v   
 
@@ -187,4 +187,4 @@ jobs:
         if: ${{ inputs.forceCoprBuild }}
         run: |
           echo "Starting COPR build"
-          copr-cli build ${{ env.COPR_PROJECT }} ${{ env.SPEC_FILE }}
+          copr-cli build ${{ env.COPR_PROJECT }} darkly.spec
