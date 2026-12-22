@@ -1,5 +1,5 @@
 package:
-    name: darky
+    name: darkly
     type: copr
     url: https://copr.fedorainfracloud.org/coprs/deltacopy/darkly
     source: https://github.com/Bali10050/Darkly/archive/refs/tags/v$version.tar.gz
