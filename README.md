@@ -32,7 +32,3 @@
 
   [![Copr build status](https://copr.fedorainfracloud.org/coprs/deltacopy/darkly/package/darkly/status_image/last_build.png)](https://copr.fedorainfracloud.org/coprs/deltacopy/darkly/package/darkly/)
 
-  ## Latest version
-  <a href="https://github.com/Bali10050/Darkly/releases">
-    <img src="https://img.shields.io/badge/darkly-0.6.0-orange" alt="darkly-0.6.0">
-  </a>
