@@ -42,58 +42,6 @@ jobs:
 
           echo "VERSION=$tagname" >> "$GITHUB_OUTPUT"
 
-      - name: Checkout local
-        uses: actions/checkout@v6.0.2
-        with:
-          repository: ${{ github.repository }}
-
-      - name: Update README
-        run: |
-          echo ${{ steps.step_version.outputs.VERSION }}
-          cat << EOF > README.md
-            # darkly-fedora-copr-ci
-            RPM build spec for building Darkly on the Fedora COPR.
-
-            All build specs credits go to @hazel-bunny (https://github.com/hazel-bunny)
-
-            This auto triggers Fedora Copr builds: <https://copr.fedorainfracloud.org/coprs/deltacopy/darkly/builds>
-
-            Upstream: https://github.com/Bali10050/Darkly
-
-            # Instructions
-
-            Enable the COPR repository then install the package.
-
-            <pre>
-            sudo dnf copr enable deltacopy/darkly
-            sudo dnf in darkly
-            </pre>
-
-            ## Package structure
-
-            The overall package is now split into 2 dependencies darkly-qt6 and darkly-qt5
-
-            Installing `darkly` provides darkly6.so and darkly5.so respectively.
-
-            #### GitHub Actions scheduled build status
-
-            [![Darkly Fedora COPR build CI](https://github.com/DeltaCopy/darkly-fedora-copr-ci/actions/workflows/darkly-fedora-copr-ci.yml/badge.svg)](https://github.com/DeltaCopy/darkly-fedora-copr-ci/actions/workflows/darkly-fedora-copr-ci.yml)
-
-            #### Fedora Copr last build status
-
-            [![Copr build status](https://copr.fedorainfracloud.org/coprs/deltacopy/darkly/package/darkly/status_image/last_build.png)](https://copr.fedorainfracloud.org/coprs/deltacopy/darkly/package/darkly/)
-
-            ## Latest version
-            <a href="https://github.com/Bali10050/Darkly/releases">
-              <img src="https://img.shields.io/badge/darkly-${{ steps.step_version.outputs.VERSION }}-orange" alt="darkly-${{ steps.step_version.outputs.VERSION }}">
-            </a>
-            
-          EOF
-          git config --global user.name $GIT_USER
-          git config --global user.email ecto1@duck.com
-          git add README.md
-          git commit --allow-empty -m "[Darkly Fedora COPR CI]: Update version"
-          git push --force -v
   UpdatePackages:
     needs: GetLatestVersion
     runs-on: ubuntu-latest
