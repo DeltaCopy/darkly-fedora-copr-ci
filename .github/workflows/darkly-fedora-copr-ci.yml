@@ -1,8 +1,6 @@
 # Build Darkly and publish release
 name: Darkly Fedora COPR build CI
-on:
-  schedule:
-    - cron: "0 00 * * *" # At 00:00 daily
+on: workflow_dispatch
 env:
   COPR_PROJECT: darkly
   COPR_USERNAME: deltacopy
@@ -155,7 +153,7 @@ jobs:
               sed -i "s/\$last-checked/$(date '+%Y-%m-%d %H:%M:%S')/" ${{ env.PKG_CHECK_FILE }}.template
 
               echo "Starting COPR build"
-              copr-cli build ${{ env.COPR_PROJECT }} ${{ env.SPEC_FILE }}
+              copr-cli build ${{ env.COPR_PROJECT }} $GITHUB_WORKSPACE/darkly.spec
             ;;
             0)
               echo "Build not required"
