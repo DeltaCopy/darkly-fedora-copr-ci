@@ -4,7 +4,7 @@
 Name:           darkly
 
 %global forgeurl https://github.com/Bali10050/Darkly
-Version: 0.6.1
+Version: 0.6.2
 %forgemeta
 
 %define qt5_version 5.15.2
