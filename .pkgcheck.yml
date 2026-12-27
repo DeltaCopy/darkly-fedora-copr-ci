@@ -4,5 +4,5 @@ package:
     url: https://copr.fedorainfracloud.org/coprs/deltacopy/darkly
     source: https://github.com/Bali10050/Darkly/archive/refs/tags/v0.6.3.tar.gz
     version: 0.6.3
-    update-required: true
-    last-checked: 2026-12-26 05:29:51
+    update-required: false
+    last-checked: 2026-12-27 05:18:57
