@@ -2,7 +2,7 @@ package:
     name: darkly
     type: copr
     url: https://copr.fedorainfracloud.org/coprs/deltacopy/darkly
-    source: https://github.com/Bali10050/Darkly/archive/refs/tags/v0.6.3.tar.gz
-    version: 0.6.3
-    update-required: false
-    last-checked: 2026-12-29 06:48:36
+    source: https://github.com/Bali10050/Darkly/archive/refs/tags/v0.6.4.tar.gz
+    version: 0.6.4
+    update-required: true
+    last-checked: 2026-12-30 05:52:38
