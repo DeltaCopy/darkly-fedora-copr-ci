@@ -3,6 +3,7 @@
 
 Name:           darkly
 
+%global style_id org.kde.%{name}
 %global forgeurl https://github.com/Bali10050/Darkly
 Version: 0.7.0
 %forgemeta
@@ -12,7 +13,7 @@ Version: 0.7.0
 %define qt6_version 6.7.0
 %define kf6_version 6.10.0
 
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Fork of Lightly (A modern style for Qt applications)
 License:        GPL-2.0-or-later
 URL:            %{forgeurl}
@@ -93,15 +94,23 @@ Requires:       (%{name}-qt6 if qt6-qtbase)
 Obsoletes:      %{name} <= %{version}
 
 %description
-Darkly is a fork of Lightly, which in turn is forked from the Breeze theme style that aims to be visually modern and minimalistic.
+Darkly is a fork of Lightly, which in turn is forked from the Breeze theme style
+that aims to be visually modern and minimalistic. This style brings a fresh and
+unique look to your applications
 
-%files
+This package includes:
+- QT Application Style
+- QQC2 style
+- Window Decoration
+- Plasma Theme
+- Color Scheme
+
+%files -f %{name}_kwin_deco.lang -f %{name}_style_config.lang
 %license COPYING
 %doc AUTHORS README.md
 %{_kf6_bindir}/%{name}-settings6
-%{_kf6_libdir}/cmake/Darkly/
 %{_kf6_qtplugindir}/kstyle_config/%{name}styleconfig.so
-%{_kf6_qtplugindir}/org.kde.kdecoration3/org.kde.%{name}.so
+%{_kf6_qtplugindir}/org.kde.kdecoration3/%{style_id}.so
 %{_kf6_qtplugindir}/org.kde.kdecoration3.kcm/kcm_%{name}decoration.so
 %{_kf6_qtplugindir}/kwin/effects/plugins/floatingTitlebar.so
 %{_kf6_datadir}/applications/kcm_%{name}decoration.desktop
@@ -111,20 +120,12 @@ Darkly is a fork of Lightly, which in turn is forked from the Breeze theme style
 %{_kf6_datadir}/kservices6/%{name}decorationconfig.desktop
 %{_kf6_datadir}/kstyle/themes/%{name}.themerc
 %{_kf6_datadir}/plasma/desktoptheme/%{name}
-%{_kf6_datadir}/locale/de/LC_MESSAGES/darkly_kwin_deco.mo
-%{_kf6_datadir}/locale/de/LC_MESSAGES/darkly_style_config.mo
-%{_kf6_datadir}/locale/fr/LC_MESSAGES/darkly_kwin_deco.mo
-%{_kf6_datadir}/locale/fr/LC_MESSAGES/darkly_style_config.mo
-%{_kf6_datadir}/locale/ja/LC_MESSAGES/darkly_kwin_deco.mo
-%{_kf6_datadir}/locale/ja/LC_MESSAGES/darkly_style_config.mo
-%{_kf6_datadir}/locale/ko/LC_MESSAGES/darkly_kwin_deco.mo
-%{_kf6_datadir}/locale/ko/LC_MESSAGES/darkly_style_config.mo
-%{_kf6_datadir}/locale/zh_CN/LC_MESSAGES/darkly_kwin_deco.mo
-%{_kf6_datadir}/locale/zh_CN/LC_MESSAGES/darkly_style_config.mo
-%{_kf6_datadir}/locale/zh_TW/LC_MESSAGES/darkly_kwin_deco.mo
-%{_kf6_datadir}/locale/zh_TW/LC_MESSAGES/darkly_style_config.mo
+%{_qt6_qmldir}/org/kde/%{name}
+%{_qt6_qmldir}/org/kde/kirigami/styles/%{style_id}
+%{_kf6_plugindir}/kirigami/platform/%{style_id}.so*
+%{_kf6_qtplugindir}/%{name}
 
-#--------------------------------------------------------------------------------------------------
+#-------------------------------------------------------------------------------
 
 %if %{with kf5}
 %package        qt5
@@ -137,7 +138,7 @@ Summary:        Darkly widget style for Qt 5
 %{_kf5_qtplugindir}/styles/%{name}5.so
 %endif
 
-#--------------------------------------------------------------------------------------------------
+#-------------------------------------------------------------------------------
 
 %package        qt6
 Summary:        Darkly widget style for Qt 6
@@ -148,7 +149,20 @@ Summary:        Darkly widget style for Qt 6
 %files qt6
 %{_kf6_qtplugindir}/styles/%{name}6.so
 
-#--------------------------------------------------------------------------------------------------
+#-------------------------------------------------------------------------------
+
+%package        devel
+Summary:        Development files for Darkly
+Requires:       %{name}
+
+%description    devel
+%{summary}.
+
+%files devel
+%{_kf6_libdir}/cmake/Darkly/
+%{_kf6_libdir}/cmake/QQC2DarklyStyle/
+
+#-------------------------------------------------------------------------------
 
 %prep
 %forgeautosetup -p1
@@ -156,13 +170,13 @@ Summary:        Darkly widget style for Qt 6
 %build
 mkdir qt6build qt5build
 pushd qt6build
-%cmake_kf6 -S .. -DBUILD_QT6=ON -DBUILD_QT5=OFF
+%cmake_kf6 -Wno-author -Wno-dev -S .. -DBUILD_QT6=ON -DBUILD_QT5=OFF
 %cmake_build
 popd
 
 %if %{with kf5}
 pushd qt5build
-%cmake_kf5 -S .. -DBUILD_QT6=OFF -DBUILD_QT5=ON
+%cmake_kf5 -Wno-author -Wno-dev -S .. -DBUILD_QT6=OFF -DBUILD_QT5=ON
 %cmake_build
 popd
 %endif
@@ -177,6 +191,9 @@ pushd qt5build
 %cmake_install
 popd
 %endif
+
+%find_lang %{name}_kwin_deco --with-kde
+%find_lang %{name}_style_config --with-kde
 
 %changelog
 %autochangelog
